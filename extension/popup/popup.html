@@ -28,6 +28,18 @@
     </div>
 
     <button id="generate-btn" class="primary-btn">Generate Context</button>
+
+    <details id="settings-panel" class="settings-panel">
+      <summary>Backend Settings</summary>
+      <div class="settings-body">
+        <label for="backend-url-input">Backend URL</label>
+        <input id="backend-url-input" type="url" placeholder="http://127.0.0.1:8000" />
+        <label for="api-token-input">Access Token (optional)</label>
+        <input id="api-token-input" type="password" placeholder="Leave blank if not required" />
+        <button id="save-settings-btn" type="button" class="secondary-btn" style="width: 100%; margin-top: 8px;">Save Settings</button>
+        <p id="settings-status" class="settings-status"></p>
+      </div>
+    </details>
     
     <div id="preview-container" style="display: none; margin-top: 16px;">
       <p style="font-size: 12px; font-weight: bold; margin-bottom: 4px; display: flex; justify-content: space-between;">

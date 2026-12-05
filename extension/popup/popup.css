@@ -80,3 +80,47 @@ body {
 .secondary-btn:active {
   background-color: #d1d5db;
 }
+
+.settings-panel {
+  margin-top: 12px;
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 12px;
+}
+
+.settings-panel summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: #4b5563;
+}
+
+.settings-body {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.settings-body label {
+  font-size: 11px;
+  color: #4b5563;
+  margin-top: 4px;
+}
+
+.settings-body input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px;
+  border-radius: 4px;
+  border: 1px solid #d1d5db;
+  font-size: 12px;
+}
+
+.settings-status {
+  margin: 4px 0 0;
+  font-size: 11px;
+  min-height: 14px;
+  text-align: center;
+}

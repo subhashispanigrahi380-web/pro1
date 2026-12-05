@@ -1,6 +1,41 @@
 document.addEventListener('DOMContentLoaded', async () => {
   const generateBtn = document.getElementById('generate-btn');
   const platformStatus = document.getElementById('platform-status');
+  const backendUrlInput = document.getElementById('backend-url-input');
+  const apiTokenInput = document.getElementById('api-token-input');
+  const saveSettingsBtn = document.getElementById('save-settings-btn');
+  const settingsStatus = document.getElementById('settings-status');
+
+  if (window.Memora && window.Memora.services && window.Memora.services.contextGenerator) {
+    try {
+      const saved = await window.Memora.services.contextGenerator.getSettings();
+      if (backendUrlInput) backendUrlInput.value = saved.backendUrl;
+      if (apiTokenInput) apiTokenInput.value = saved.apiToken;
+    } catch (err) {
+      console.warn('Failed to load backend settings:', err);
+    }
+  }
+
+  if (saveSettingsBtn) {
+    saveSettingsBtn.addEventListener('click', async () => {
+      try {
+        await window.Memora.services.contextGenerator.saveSettings(
+          backendUrlInput ? backendUrlInput.value : '',
+          apiTokenInput ? apiTokenInput.value : ''
+        );
+        if (settingsStatus) {
+          settingsStatus.style.color = '#059669';
+          settingsStatus.textContent = 'Settings saved.';
+          setTimeout(() => { settingsStatus.textContent = ''; }, 2500);
+        }
+      } catch (err) {
+        if (settingsStatus) {
+          settingsStatus.style.color = '#dc2626';
+          settingsStatus.textContent = err.message || 'Failed to save settings.';
+        }
+      }
+    });
+  }
 
   generateBtn.disabled = true;
   platformStatus.textContent = 'Detecting platform...';
@@ -70,9 +105,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     generateBtn.disabled = true;
 
     
-    chrome.tabs.sendMessage(tabId, { action: 'extract_conversation' }, (response) => {
+    chrome.tabs.sendMessage(tabId, { action: 'extract_conversation' }, async (response) => {
       if (chrome.runtime.lastError) {
         showUnsupported('Failed to extract: Content script disconnected.');
+        generateBtn.textContent = 'Generate Context';
         return;
       }
 
@@ -88,11 +124,14 @@ document.addEventListener('DOMContentLoaded', async () => {
           console.log("Normalized Data:", normalizedData);
           window.normalizedData = normalizedData;
 
-          
-          const contextObject = window.Memora.services.contextGenerator.generateObject(normalizedData);
-          
           const modeSelector = document.getElementById('compression-mode');
           const selectedMode = modeSelector.value || 'balanced';
+
+          platformStatus.textContent = 'Analyzing context with Memora backend...';
+          const contextObject = await window.Memora.services.contextGenerator.generateObject(
+            normalizedData,
+            selectedMode
+          );
           
           const compressionResult = window.Memora.services.compressor.compress(
             contextObject, 
@@ -129,8 +168,12 @@ document.addEventListener('DOMContentLoaded', async () => {
           generateBtn.disabled = false;
           
         } catch (err) {
-          console.error("Normalization Error:", err);
-          showUnsupported("Failed to normalize conversation data.");
+          console.error("Context Generation Error:", err);
+          platformStatus.textContent = '';
+          const errSpan = document.createElement('span');
+          errSpan.style.color = '#dc2626';
+          errSpan.textContent = err.message || "Failed to generate context.";
+          platformStatus.appendChild(errSpan);
           generateBtn.textContent = 'Generate Context';
           generateBtn.disabled = false;
         }

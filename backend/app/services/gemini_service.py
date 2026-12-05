@@ -3,11 +3,19 @@ import json
 import google.generativeai as genai
 from app.models.schemas import ContextRequest, ContextResponse
 
-def configure_gemini():
-    api_key = os.getenv("GEMINI_API_KEY")
+def configure_gemini() -> str:
+    """Configure the Gemini client from GEMINI_API_KEY and return the key."""
+    api_key = (os.getenv("GEMINI_API_KEY") or "").strip()
+    if not api_key:
+        raise ValueError("GEMINI_API_KEY environment variable is not set.")
     genai.configure(api_key=api_key)
+    return api_key
+
 
 def generate_context(request: ContextRequest) -> ContextResponse:
+    """Summarize normalized conversation messages into structured project context."""
+    configure_gemini()
+
     history = ""
     for msg in request.messages:
         role = "User" if msg.role == "user" else "Assistant"
@@ -41,7 +49,8 @@ def generate_context(request: ContextRequest) -> ContextResponse:
     {history[-20000:]} 
     """
 
-    model = genai.GenerativeModel('gemini-3.5-flash-lite')
+    model_name = (os.getenv("GEMINI_MODEL") or "gemini-3.5-flash-lite").strip()
+    model = genai.GenerativeModel(model_name)
     
     response = model.generate_content(
         prompt,

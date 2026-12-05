@@ -43,8 +43,12 @@ window.Memora.services.compressor = {
       prompt += `## Project Goal\n${overview}\n`;
     }
 
-    if (includeStack && context.techStack.size > 0) {
-      prompt += `\n## Tech Stack\n* ${Array.from(context.techStack).slice(0, maxItems).join(', ')}\n`;
+    const techStackItems = Array.isArray(context.techStack)
+      ? context.techStack
+      : Array.from(context.techStack || []);
+
+    if (includeStack && techStackItems.length > 0) {
+      prompt += `\n## Tech Stack\n* ${techStackItems.slice(0, maxItems).join(', ')}\n`;
     }
 
     prompt += formatSection("Requirements", context.requirements, maxItems > 2 ? maxItems : 5);

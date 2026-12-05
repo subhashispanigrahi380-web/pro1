@@ -64,11 +64,11 @@ Memora follows a modular pipeline that converts raw conversation history into a 
 
 ### 1. Clone the Repository
 
-Clone your fork locally:
+Clone the repository locally:
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/Memora.git
-cd Memora
+git clone https://github.com/subhashispanigrahi380-web/pro1.git
+cd pro1
 ```
 
 ### 2. Set Up the FastAPI Backend
@@ -105,22 +105,32 @@ pip install -r requirements.txt
 
 ### 3. Configure Environment Variables
 
-Copy `.env.example` to `.env` and add your Gemini API key:
+Copy `backend/.env.example` to `backend/.env` and add your Gemini API key:
 
 ```env
 GEMINI_API_KEY=your_key_here
+GEMINI_MODEL=gemini-3.5-flash-lite
+ALLOWED_ORIGINS=
+API_ACCESS_TOKEN=
+RATE_LIMIT_PER_MINUTE=20
 ```
 
 Get your API key from [Google AI Studio](https://aistudio.google.com/).
 
 ### 4. Start the Backend Server
 
-Run the following command from the `backend` directory:
+Run the following command from the `backend` directory for local development:
 
 ```bash
 uvicorn app.main:app --reload
 ```
 The backend should now be running at `http://127.0.0.1:8000`.
+
+For production deployment:
+```bash
+uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}
+```
+When deploying publicly, set `GEMINI_API_KEY`, restrict `ALLOWED_ORIGINS` to `chrome-extension://<YOUR_EXTENSION_ID>`, and set `API_ACCESS_TOKEN` so unauthorized callers cannot use your Gemini quota.
 
 ### 5. Load the Chrome Extension
 
@@ -129,6 +139,7 @@ The backend should now be running at `http://127.0.0.1:8000`.
 3. Click **Load unpacked**.
 4. Select the `extension` folder inside your cloned Memora repository.
 5. Pin the Memora extension to your browser toolbar.
+6. If your backend is deployed remotely, open **Backend Settings** inside the extension popup and save your deployed Backend URL (and Access Token if configured). Note: before publishing to the Chrome Web Store, narrow `host_permissions` in `extension/manifest.json` from `https://*/*` to your specific backend domain and add extension `icons`.
 
 ### 6. Start Using Memora
 
